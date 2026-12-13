@@ -1,0 +1,351 @@
+[
+  {
+    "id": "M001",
+    "name": "Base plate",
+    "assembly": "Rotating head assembly",
+    "material": "Aluminium 6061",
+    "supplier": "ProtoLabs EU",
+    "region": "Europe",
+    "unitPrice": 42.0,
+    "quantity": 10,
+    "shippingCarrier": "FedEx",
+    "shippingCost": 55.0,
+    "tickets": [
+      "MEC-0003"
+    ],
+    "connectedTo": [
+      "M002"
+    ],
+    "leadTimeDays": 7,
+    "currency": "USD"
+  },
+  {
+    "id": "M002",
+    "name": "Bearing housing",
+    "assembly": "Rotating head assembly",
+    "material": "Steel C45",
+    "supplier": "ProtoLabs EU",
+    "region": "Europe",
+    "unitPrice": 36.5,
+    "quantity": 10,
+    "shippingCarrier": "FedEx",
+    "shippingCost": 55.0,
+    "tickets": [
+      "MEC-0004",
+      "PUR-0011"
+    ],
+    "connectedTo": [
+      "M001",
+      "M003"
+    ],
+    "leadTimeDays": 7,
+    "currency": "USD"
+  },
+  {
+    "id": "M003",
+    "name": "Rotating head - Part 2",
+    "assembly": "Rotating head assembly",
+    "material": "Aluminium 7075",
+    "supplier": "ProtoLabs EU",
+    "region": "Europe",
+    "unitPrice": 95.0,
+    "quantity": 10,
+    "shippingCarrier": "DHL",
+    "shippingCost": 60.0,
+    "tickets": [
+      "MEC-0007"
+    ],
+    "connectedTo": [
+      "M002",
+      "M004"
+    ],
+    "leadTimeDays": 10,
+    "currency": "USD"
+  },
+  {
+    "id": "M004",
+    "name": "Rotating head - Part 1",
+    "assembly": "Rotating head assembly",
+    "material": "Aluminium 7075",
+    "supplier": "ProtoLabs EU",
+    "region": "Europe",
+    "unitPrice": 68.0,
+    "quantity": 10,
+    "shippingCarrier": "FedEx",
+    "shippingCost": 65.0,
+    "tickets": [
+      "MEC-0007",
+      "PUR-0019"
+    ],
+    "connectedTo": [
+      "M003"
+    ],
+    "leadTimeDays": 10,
+    "currency": "USD"
+  },
+  {
+    "id": "M005",
+    "name": "Locking ring",
+    "assembly": "Rotating head assembly",
+    "material": "Stainless 304",
+    "supplier": "MetalWorks India",
+    "region": "Asia",
+    "unitPrice": 12.8,
+    "quantity": 50,
+    "shippingCarrier": "BlueDart",
+    "shippingCost": 20.0,
+    "tickets": [],
+    "connectedTo": [
+      "M004"
+    ],
+    "leadTimeDays": 14,
+    "currency": "USD"
+  },
+  {
+    "id": "M006",
+    "name": "Drive shaft",
+    "assembly": "Drive assembly",
+    "material": "Steel 42CrMo4",
+    "supplier": "MetalWorks India",
+    "region": "Asia",
+    "unitPrice": 120.0,
+    "quantity": 5,
+    "shippingCarrier": "BlueDart",
+    "shippingCost": 40.0,
+    "tickets": [
+      "MEC-0010"
+    ],
+    "connectedTo": [
+      "M007",
+      "M008"
+    ],
+    "leadTimeDays": 21,
+    "currency": "USD"
+  },
+  {
+    "id": "M007",
+    "name": "Shaft coupling",
+    "assembly": "Drive assembly",
+    "material": "Steel C45",
+    "supplier": "Hydra Parts GmbH",
+    "region": "Europe",
+    "unitPrice": 54.25,
+    "quantity": 5,
+    "shippingCarrier": "DHL",
+    "shippingCost": 35.0,
+    "tickets": [],
+    "connectedTo": [
+      "M006"
+    ],
+    "leadTimeDays": 12,
+    "currency": "USD"
+  },
+  {
+    "id": "M008",
+    "name": "Servo motor 400W",
+    "assembly": "Drive assembly",
+    "material": "Purchased",
+    "supplier": "Motion Supply Co",
+    "region": "North America",
+    "unitPrice": 310.0,
+    "quantity": 2,
+    "shippingCarrier": "UPS",
+    "shippingCost": 85.0,
+    "tickets": [
+      "PUR-0021"
+    ],
+    "connectedTo": [
+      "M006",
+      "M009"
+    ],
+    "leadTimeDays": 28,
+    "currency": "USD"
+  },
+  {
+    "id": "M009",
+    "name": "Motor mount",
+    "assembly": "Drive assembly",
+    "material": "Aluminium 6061",
+    "supplier": "ProtoLabs EU",
+    "region": "Europe",
+    "unitPrice": 28.9,
+    "quantity": 2,
+    "shippingCarrier": "FedEx",
+    "shippingCost": 30.0,
+    "tickets": [],
+    "connectedTo": [
+      "M008",
+      "M010"
+    ],
+    "leadTimeDays": 7,
+    "currency": "USD"
+  },
+  {
+    "id": "M010",
+    "name": "Frame base",
+    "assembly": "Frame assembly",
+    "material": "Steel S235",
+    "supplier": "MetalWorks India",
+    "region": "Asia",
+    "unitPrice": 210.0,
+    "quantity": 1,
+    "shippingCarrier": "BlueDart",
+    "shippingCost": 95.0,
+    "tickets": [
+      "MEC-0001"
+    ],
+    "connectedTo": [
+      "M009",
+      "M011",
+      "M012"
+    ],
+    "leadTimeDays": 30,
+    "currency": "USD"
+  },
+  {
+    "id": "M011",
+    "name": "Side panel left",
+    "assembly": "Frame assembly",
+    "material": "Aluminium 5052",
+    "supplier": "SheetCut Ltd",
+    "region": "Europe",
+    "unitPrice": 64.0,
+    "quantity": 1,
+    "shippingCarrier": "DHL",
+    "shippingCost": 45.0,
+    "tickets": [],
+    "connectedTo": [
+      "M010"
+    ],
+    "leadTimeDays": 9,
+    "currency": "USD"
+  },
+  {
+    "id": "M012",
+    "name": "Side panel right",
+    "assembly": "Frame assembly",
+    "material": "Aluminium 5052",
+    "supplier": "SheetCut Ltd",
+    "region": "Europe",
+    "unitPrice": 64.0,
+    "quantity": 1,
+    "shippingCarrier": "DHL",
+    "shippingCost": 45.0,
+    "tickets": [],
+    "connectedTo": [
+      "M010"
+    ],
+    "leadTimeDays": 9,
+    "currency": "USD"
+  },
+  {
+    "id": "M013",
+    "name": "M6 bolt set (100 pcs)",
+    "assembly": "Fasteners",
+    "material": "Stainless A2",
+    "supplier": "Fastenal Direct",
+    "region": "North America",
+    "unitPrice": 14.5,
+    "quantity": 20,
+    "shippingCarrier": "UPS",
+    "shippingCost": 18.0,
+    "tickets": [],
+    "connectedTo": [],
+    "leadTimeDays": 3,
+    "currency": "USD"
+  },
+  {
+    "id": "M014",
+    "name": "M8 bolt set (100 pcs)",
+    "assembly": "Fasteners",
+    "material": "Stainless A2",
+    "supplier": "Fastenal Direct",
+    "region": "North America",
+    "unitPrice": 19.9,
+    "quantity": 20,
+    "shippingCarrier": "UPS",
+    "shippingCost": 18.0,
+    "tickets": [],
+    "connectedTo": [],
+    "leadTimeDays": 3,
+    "currency": "USD"
+  },
+  {
+    "id": "M015",
+    "name": "Hydraulic cylinder 50mm",
+    "assembly": "Hydraulic assembly",
+    "material": "Steel + chrome",
+    "supplier": "Hydra Parts GmbH",
+    "region": "Europe",
+    "unitPrice": 185.0,
+    "quantity": 4,
+    "shippingCarrier": "DHL",
+    "shippingCost": 70.0,
+    "tickets": [
+      "PUR-0030"
+    ],
+    "connectedTo": [
+      "M016"
+    ],
+    "leadTimeDays": 18,
+    "currency": "USD"
+  },
+  {
+    "id": "M016",
+    "name": "Hydraulic valve block",
+    "assembly": "Hydraulic assembly",
+    "material": "Aluminium 6082",
+    "supplier": "Hydra Parts GmbH",
+    "region": "Europe",
+    "unitPrice": 240.0,
+    "quantity": 4,
+    "shippingCarrier": "DHL",
+    "shippingCost": 70.0,
+    "tickets": [
+      "MEC-0015",
+      "PUR-0030"
+    ],
+    "connectedTo": [
+      "M015",
+      "M017"
+    ],
+    "leadTimeDays": 18,
+    "currency": "USD"
+  },
+  {
+    "id": "M017",
+    "name": "Pressure sensor",
+    "assembly": "Hydraulic assembly",
+    "material": "Purchased",
+    "supplier": "Motion Supply Co",
+    "region": "North America",
+    "unitPrice": 76.0,
+    "quantity": 4,
+    "shippingCarrier": "UPS",
+    "shippingCost": 25.0,
+    "tickets": [],
+    "connectedTo": [
+      "M016"
+    ],
+    "leadTimeDays": 15,
+    "currency": "USD"
+  },
+  {
+    "id": "M018",
+    "name": "Control cabinet",
+    "assembly": "Electrical assembly",
+    "material": "Powder-coated steel",
+    "supplier": "ElectroBox AG",
+    "region": "Europe",
+    "unitPrice": 390.0,
+    "quantity": 1,
+    "shippingCarrier": "DHL",
+    "shippingCost": 110.0,
+    "tickets": [
+      "ELE-0002"
+    ],
+    "connectedTo": [],
+    "leadTimeDays": 20,
+    "currency": "USD"
+  }
+]

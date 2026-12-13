@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Lets you store the OpenAI key outside source control: dotnet user-secrets set "Llm:ApiKey" "sk-..." -->
+    <UserSecretsId>parts-assistant-api</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- MCP client (same SDK as the server) -->
+    <PackageReference Include="ModelContextProtocol" Version="1.*" />
+    <!-- IChatClient abstraction + UseFunctionInvocation() = the agent loop -->
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
+    <!-- Adapter: OpenAI SDK -> IChatClient -->
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Parts.Core\Parts.Core.csproj" />
+  </ItemGroup>
+
+</Project>
