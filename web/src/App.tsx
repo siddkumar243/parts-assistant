@@ -21,7 +21,7 @@ export default function App() {
   return (
     <div className="layout">
       <aside className="column chat-column">
-        <h1>Parts Assistant</h1>
+        <h1>Parts Assistant (v1.0)</h1>
         <Chat selectedPart={selected} />
       </aside>
 

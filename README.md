@@ -1,16 +1,22 @@
 # Parts Assistant — React + ASP.NET Core + OpenAI + MCP
 
-A small AI assistant for a bill of materials (BOM). Click a part, then ask in plain English:
+![Parts Assistant screenshot](docs/screenshot.png)
+
+A small AI assistant for a bill of materials (BOM). Select a part, then ask in plain English:
 *"What is the price for this part?"*, *"Which parts are connected to it?"*, *"What's the total cost of the Drive assembly?"*
 
-The LLM never touches the data directly. It can only call **read-only tools** exposed by an **MCP server**.
+The LLM never touches the data directly. It can only call **read-only tools** exposed by an **MCP server**, so every answer comes from real data rather than from the model's guess.
+
+**Tech stack:** React 18 + TypeScript (Vite) · ASP.NET Core Web API (.NET 8) · C# MCP server (official `ModelContextProtocol` SDK) · OpenAI API through `Microsoft.Extensions.AI` (Ollama supported)
+
+## Architecture
 
 ```
  Browser (React + TypeScript)
     │  REST  (X-Api-Key header)
     ▼
  PartsApi  (ASP.NET Core Web API)  ──►  LLM (OpenAI, or Ollama locally)
-    │   acts as MCP *client*              ▲   "please call get_price(M004)"
+    │   acts as MCP client                ▲   "please call get_price(M004)"
     │   MCP over stdio (JSON-RPC)         │
     ▼                                     │ tool result
  PartsMcpServer  (C# MCP server)  ────────┘
@@ -23,105 +29,98 @@ The LLM never touches the data directly. It can only call **read-only tools** ex
 |---|---|
 | `Parts.Core/` | Shared `Part` model + `PartsRepository` (reads JSON) |
 | `PartsMcpServer/` | MCP server with 5 read-only tools |
-| `PartsApi/` | Web API: DI, middleware, REST endpoints, MCP client, the "agent" |
+| `PartsApi/` | Web API: dependency injection, middleware, REST endpoints, MCP client, chat orchestration |
 | `web/` | React + TypeScript UI (chat, parts table, selected-part panel) |
 | `data/parts.json` | 18 sample parts |
 
----
+## How a question is answered
+
+1. The UI sends the chat history and the selected part id to `POST /api/chat`.
+2. The API adds a system prompt (including the selected part, validated against the data) and sends the messages and the MCP tool list to the LLM.
+3. The LLM asks for a tool, for example `get_price("M004")`. The API, acting as MCP client, runs it on the MCP server and returns the result to the LLM.
+4. This repeats until the LLM produces the final answer. The UI shows the reply and which tools were used.
+
+## Design decisions
+
+- **Read-only tools.** Least privilege: the model can look things up but cannot change data. A write tool would need user confirmation and an audit log.
+- **Arithmetic in code, not in the model.** `get_price` computes unit price × quantity + shipping deterministically, because LLMs are unreliable at math.
+- **Tool descriptions are part of the prompt.** The model only sees tool names and descriptions, so they are written carefully. Tools return helpful "not found" messages instead of throwing, so the model can recover.
+- **stdio transport.** The MCP server runs as a local child process: no network exposure and no extra auth. A remote or multi-user setup would use Streamable HTTP.
+- **Input hygiene.** The API accepts only `user` and `assistant` roles from the browser, caps history length and message size, and validates `selectedPartId` against the data before it reaches the prompt.
+- **Secrets stay out of source control.** The OpenAI key is read from `dotnet user-secrets` or an environment variable.
+- **Known limitation.** The `X-Api-Key` header is a learning-level check: a key shipped in a browser app is not secret. A production app would use user login (JWT / Microsoft Entra ID).
 
 ## Run it
 
 ### Prerequisites
+
 .NET 8 SDK, Node.js 18+, and either an OpenAI API key **or** [Ollama](https://ollama.com) (free, local).
 
 ### 1. Build the MCP server
+
 ```bash
 dotnet build PartsMcpServer
 ```
-(The API starts this exe itself, so it must be built first.)
 
-### 2. Test the MCP server alone — do this before anything else
+The API starts the built MCP server itself, so it must be built first.
+
+### 2. (Optional) Test the MCP server on its own
+
 ```bash
-# Linux/macOS: PARTS_DATA_PATH=$PWD/data/parts.json npx @modelcontextprotocol/inspector dotnet PartsMcpServer/bin/Debug/net8.0/PartsMcpServer.dll
+# Linux/macOS:
+PARTS_DATA_PATH=$PWD/data/parts.json npx @modelcontextprotocol/inspector dotnet PartsMcpServer/bin/Debug/net8.0/PartsMcpServer.dll
+
 # Windows PowerShell:
 $env:PARTS_DATA_PATH="$PWD\data\parts.json"
 npx @modelcontextprotocol/inspector dotnet PartsMcpServer/bin/Debug/net8.0/PartsMcpServer.dll
 ```
-In the browser UI: **Connect → Tools → List Tools**, then run `search_parts` with `rotating` and `get_price` with `M004`.
-Look at the raw JSON-RPC messages — that *is* MCP.
+
+In the Inspector UI: **Connect → Tools → List Tools**, then run `search_parts` with `rotating` and `get_price` with `M004`.
 
 ### 3. Configure the LLM and start the API
+
 **OpenAI:**
+
 ```bash
 cd PartsApi
 dotnet user-secrets set "Llm:ApiKey" "sk-your-key"
 dotnet run
 ```
-`Llm:Model` in `appsettings.json` defaults to `gpt-4o-mini` — change it to a model currently available on your account.
 
-**Ollama (free):** `ollama pull llama3.1`, then in `appsettings.json` set `"Provider": "Ollama"` and `"Model": "llama3.1"`.
-Use a model that supports tool calling; small models are less reliable at it.
+`Llm:Model` in `appsettings.json` defaults to `gpt-4o-mini`. Change it to a model available on your account.
 
-API runs on http://localhost:5080. Check http://localhost:5080/health.
+**Ollama (free):** run `ollama pull llama3.1`, then in `appsettings.json` set `"Provider": "Ollama"` and `"Model": "llama3.1"`. Use a model that supports tool calling; small models are less reliable at it.
+
+The API runs on http://localhost:5080. Health check: http://localhost:5080/health.
 
 ### 4. Start the frontend
+
 ```bash
 cd web
 cp .env.example .env      # Windows: copy .env.example .env
 npm install
 npm run dev
 ```
+
 Open http://localhost:5173.
 
-### Quick API test (Postman / curl)
+### Quick API test
+
 ```bash
 curl -X POST http://localhost:5080/api/chat -H "Content-Type: application/json" -H "X-Api-Key: dev-key-change-me" \
   -d '{"messages":[{"role":"user","content":"What is the price of the Rotating head - Part 1?"}],"selectedPartId":null}'
 ```
-Expect `toolsUsed` to contain `search_parts` and `get_price`.
 
----
-
-## Where each JD skill shows up (know these files)
-
-| Skill | File |
-|---|---|
-| MCP server, tool descriptions | `PartsMcpServer/Tools/PartsTools.cs` |
-| MCP client over stdio | `PartsApi/Services/McpToolsProvider.cs` |
-| Tool/function calling, agent loop | `PartsApi/Program.cs` (`UseFunctionInvocation`), `ChatService.cs` |
-| Dependency Injection | `PartsApi/Program.cs` (singleton registrations) |
-| Middleware (order matters) | `PartsApi/Middleware/*`, pipeline in `Program.cs` |
-| REST API design | `/api/parts`, `/api/parts/{id}`, `/api/chat` |
-| Authentication (basic) | `ApiKeyMiddleware.cs` |
-| React + TypeScript + API integration | `web/src/api.ts`, `components/Chat.tsx`, `types.ts` |
-
-## Be ready to explain (interview)
-
-1. **Host / client / server in MCP.** Host = the app with the LLM (our API). It contains an MCP *client*. The MCP *server* is `PartsMcpServer`.
-2. **Why stdio?** Local child process, no network, no auth. Remote/multi-user would use Streamable HTTP.
-3. **Why do tool descriptions matter?** The model only sees names + descriptions + parameter descriptions. They are the prompt.
-4. **Walk through one question end to end.** Browser → `/api/chat` → LLM asks for `search_parts` → MCP server runs it → result back to LLM → `get_price` → final answer.
-5. **Why is arithmetic done in `get_price`, not by the model?** LLMs are unreliable at math; deterministic code is.
-6. **Why read-only tools?** Least privilege. A write tool would need user confirmation and an audit log.
-7. **Why can't the browser send a `system` message?** Role spoofing / prompt injection. `ChatService` only accepts user/assistant and validates `selectedPartId` against the repository.
-8. **Why is the API key in the frontend not real security?** Anyone can read it in the browser. Real apps use user login (JWT / Microsoft Entra ID).
-9. **Why is secret handling done with user-secrets / env vars?** Keys must never be committed to Git.
-10. **What if the LLM is wrong?** It's told to answer only from tool data; tools return "not found" messages instead of throwing, so it can recover or say so.
-
-## Extend it (in this order, as time allows)
-
-1. **Day 5 – Docker:** Dockerfile for `PartsApi` (copy the built MCP server in) + one for `web`, and a `docker-compose.yml`.
-2. **EF Core + SQLite:** replace `PartsRepository` internals with a `DbContext` (keep the same public methods, so tools and API don't change).
-3. **A write tool** such as `create_ticket(partId, text)` — mark `ReadOnly = false`, require UI confirmation.
-4. **Unit tests** (xUnit) for `PartsRepository` and `get_price`.
-5. **GitHub Actions:** build both .NET projects and the web app on every push.
-6. **Swap the data source to Autodesk APS** (Model Derivative properties) — your existing APS experience plugs in here.
+The response should list `search_parts` and `get_price` in `toolsUsed`.
 
 ## Troubleshooting
 
-- *"MCP server not built"* → run `dotnet build PartsMcpServer`.
-- *API returns 500 about the API key* → set `Llm:ApiKey` via user-secrets (run from the `PartsApi` folder) or env var `OPENAI_API_KEY`.
-- *401 from the API* → `VITE_API_KEY` in `web/.env` must equal `Api:Key` in `appsettings.json`; restart `npm run dev` after editing `.env`.
-- *Model doesn't call tools* → use a model that supports tool calling (with Ollama, `llama3.1` or newer).
-- *Package/API name errors on first build* → the SDKs move fast; check the current docs at https://csharp.sdk.modelcontextprotocol.io and the Microsoft.Extensions.AI docs, or paste the error to Claude.
-- *Never `Console.WriteLine` in the MCP server* — stdout is the protocol channel.
+- **"MCP server not built"** → run `dotnet build PartsMcpServer`.
+- **API returns 500 about the API key** → set `Llm:ApiKey` with user-secrets (run it from the `PartsApi` folder) or set the `OPENAI_API_KEY` environment variable.
+- **401 from the API** → `VITE_API_KEY` in `web/.env` must equal `Api:Key` in `appsettings.json`. Restart `npm run dev` after editing `.env`.
+- **Model doesn't call tools** → use a model that supports tool calling (with Ollama, `llama3.1` or newer).
+- **Never use `Console.WriteLine` in the MCP server** — stdout is the protocol channel. Log to stderr.
+
+## Possible next steps
+
+Docker and docker-compose · EF Core + SQLite instead of JSON · a write tool with user confirmation · xUnit tests for `PartsRepository` and `get_price` · GitHub Actions CI · swapping the data source to Autodesk Platform Services.
